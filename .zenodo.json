@@ -1,0 +1,24 @@
+{
+  "title": "Scaling False-Oracle Discovery via Formal Verification",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "description": "Preprint paper, public audit ledger, and 8 standalone zero-rollout / judge-free reproducers for Scaling False-Oracle Discovery via Formal Verification (14 frontier executable benchmarks, 21,091 published runs/trajectories, 10,000-step lookahead shielding ablation, and 2 synthetic RLVR environment generators: EnvScaler and SWE-smith).",
+  "creators": [
+    {
+      "name": "Xiao, Yang",
+      "affiliation": "Independent Researcher"
+    }
+  ],
+  "keywords": [
+    "AI Benchmarks",
+    "Formal Verification",
+    "Test Oracles",
+    "Reward Hacking",
+    "RLVR",
+    "Agent Evaluation",
+    "Model Checking",
+    "Runtime Shielding"
+  ],
+  "license": "MIT",
+  "access_right": "open"
+}
