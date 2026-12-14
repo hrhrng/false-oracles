@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scaling False-Oracle Discovery via Formal Verification</title>
+  <meta name="description" content="Deterministic three-layer formal verification across 14 frontier executable AI benchmarks, 21,091 published runs/trajectories, and synthetic RLVR generators (EnvScaler & SWE-smith)." />
+  <meta property="og:title" content="Scaling False-Oracle Discovery via Formal Verification" />
+  <meta property="og:description" content="14/14 frontier benchmarks audited without model rollouts (19 blind rediscoveries, 75 novel active-repo findings), 21,091 trajectories replayed in <11s without LLM judges, and 0.0% split-brain via belief-state shielding." />
+  <meta property="og:type" content="article" />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --surface-alt: #f1f5f9;
+      --border: #e2e8f0;
+      --ink: #0f172a;
+      --muted: #475569;
+      --navy: #1e3a8a;
+      --blue: #2563eb;
+      --teal: #0f766e;
+      --orange: #ea580c;
+      --red: #dc2626;
+      --purple: #7c3aed;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.65;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--navy); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code {
+      font-family: var(--mono);
+      font-size: 0.86em;
+      background: var(--surface-alt);
+      padding: 0.12em 0.35em;
+      border-radius: 4px;
+      color: #1e293b;
+    }
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 16px 18px;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.55;
+      position: relative;
+    }
+    pre code { background: transparent; color: inherit; padding: 0; font-size: inherit; }
+
+    /* Sticky Top Nav */
+    .topnav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topnav-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand { font-weight: 700; font-size: 14px; color: var(--navy); letter-spacing: -0.01em; }
+    .navlinks { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13.5px; }
+    .navlinks a { color: var(--muted); font-weight: 500; }
+    .navlinks a:hover { color: var(--navy); text-decoration: none; }
+
+    /* Container */
+    .wrap { max-width: 960px; margin: 0 auto; padding: 36px 20px 80px; }
+
+    /* Hero */
+    .hero { text-align: center; padding: 12px 0 28px; border-bottom: 1px solid var(--border); }
+    .kicker {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--teal);
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+    h1.paper-title {
+      font-family: var(--serif);
+      font-size: clamp(28px, 4.2vw, 40px);
+      line-height: 1.18;
+      margin: 0 auto 14px;
+      max-width: 820px;
+      color: var(--ink);
+      letter-spacing: -0.015em;
+    }
+    .authors { font-size: 16px; color: var(--ink); margin-bottom: 4px; font-weight: 500; }
+    .affil { font-size: 14px; color: var(--muted); margin-bottom: 18px; }
+    .btn-row { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { border-color: var(--navy); color: var(--navy); text-decoration: none; background: var(--surface); }
+    .btn-primary { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .btn-primary:hover { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
+    .disclosure-banner {
+      margin: 20px auto 0;
+      max-width: 780px;
+      font-size: 13px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 14px;
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin: 28px 0 32px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+    }
+    .kpi-num { font-size: 26px; font-weight: 800; color: var(--navy); line-height: 1.15; }
+    .kpi-num.teal { color: var(--teal); }
+    .kpi-num.orange { color: var(--orange); }
+    .kpi-num.red { color: var(--red); }
+    .kpi-label { font-size: 13px; font-weight: 600; margin-top: 4px; color: var(--ink); }
+    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+
+    /* Sections */
+    section { margin-top: 42px; }
+    h2 {
+      font-family: var(--serif);
+      font-size: 24px;
+      color: var(--navy);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+      margin: 0 0 16px;
+    }
+    h3 { font-size: 17px; color: var(--ink); margin: 22px 0 8px; }
+    p { margin: 0 0 13px; }
+    .abstract-box {
+      background: var(--surface);
+      border-left: 4px solid var(--navy);
+      padding: 18px 22px;
+      border-radius: 0 10px 10px 0;
+      font-family: var(--serif);
+      font-size: 15.8px;
+      line-height: 1.72;
+    }
+
+    /* Math box */
+    .eq-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin: 16px 0;
+      text-align: center;
+      font-family: var(--serif);
+      font-size: 17px;
+      overflow-x: auto;
+    }
+    .eq-num { float: right; color: var(--muted); font-size: 14px; font-family: var(--sans); }
+
+    /* Taxonomy cards */
+    .tax-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 12px;
+      margin: 16px 0;
+    }
+    .tax-card {
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 13px 15px;
+      background: #fff;
+    }
+    .tax-tag {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
+      margin-right: 6px;
+    }
+    .t-w1 { background: #dbeafe; color: #1e40af; }
+    .t-w2 { background: #ffedd5; color: #9a3412; }
+    .t-w3 { background: #fee2e2; color: #991b1b; }
+    .t-w4 { background: #ccfbf1; color: #115e59; }
+    .t-w5 { background: #ede9fe; color: #5b21b6; }
+    .t-w0 { background: #f1f5f9; color: #475569; }
+    .tax-card h4 { margin: 0 0 6px; font-size: 14.5px; }
+    .tax-card p { margin: 0; font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; margin: 16px 0; border: 1px solid var(--border); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { padding: 9px 11px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: var(--surface); font-weight: 700; color: var(--navy); white-space: nowrap; }
+    tr:last-child td { border-bottom: none; }
+    tr.subtotal td { background: var(--surface-alt); font-weight: 700; }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+    .b-f10 { background: #dbeafe; color: #1e3a8a; }
+    .b-aa { background: #ccfbf1; color: #0f766e; }
+    .dot { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 3px; vertical-align: middle; }
+    .d-on-w1 { background: var(--blue); }
+    .d-on-w2 { background: var(--orange); }
+    .d-on-w3 { background: var(--red); }
+    .d-on-w4 { background: var(--teal); }
+    .d-off { background: #e2e8f0; }
+
+    /* Figure cards */
+    .fig-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 18px; margin: 20px 0; }
+    .fig-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      background: #fff;
+    }
+    .fig-card svg { width: 100%; height: auto; display: block; }
+    .fig-cap { font-size: 12.8px; color: var(--muted); margin-top: 10px; line-height: 1.5; }
+    .fig-cap strong { color: var(--ink); }
+
+    /* Copy button */
+    .copy-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: #334155; }
+
+    footer {
+      margin-top: 56px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <nav class="topnav">
+    <div class="topnav-inner">
+      <div class="brand">False Oracles &rarr; Formal Cores</div>
+      <div class="navlinks">
+        <a href="#abstract">Abstract</a>
+        <a href="#formulation">Formulation</a>
+        <a href="#stage1">14 Benchmarks</a>
+        <a href="#stage2">21,091 Runs</a>
+        <a href="#synthetic">Synthetic RLVR</a>
+        <a href="#formal-cores">Formal Cores</a>
+        <a href="#reproduce">Reproducers</a>
+        <a href="#citation">BibTeX</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <header class="hero">
+      <div class="kicker">Preprint &amp; Public Verification Ledger &middot; December 2026</div>
+      <h1 class="paper-title">Scaling False-Oracle Discovery via Formal Verification</h1>
+      <div class="authors">Yang Xiao</div>
+      <div class="affil">Independent Researcher &middot; <code>hrhrng@foxmail.com</code></div>
+
+      <div class="btn-row">
+        <a class="btn btn-primary" href="./paper.pdf" target="_blank" rel="noopener">&#128196; Read Paper PDF (7 pp.)</a>
+        <a class="btn" href="https://github.com/hrhrng/false-oracles" target="_blank" rel="noopener">&#128187; GitHub &amp; 8 Reproducers</a>
+        <a class="btn" href="https://github.com/hrhrng/false-oracles/releases/tag/v1.0.0" target="_blank" rel="noopener">&#127991; Archival Release v1.0.0</a>
+        <a class="btn" href="https://github.com/hrhrng/ilvm" target="_blank" rel="noopener">&#9881; Reference Kernel (<code>ilvm</code>)</a>
+        <a class="btn" href="#citation">&#128203; BibTeX</a>
+      </div>
+
+      <div class="disclosure-banner">
+        <strong>Responsible Disclosure:</strong> This page and companion repository publish strictly non-security findings, standalone reproducers, and public trajectory audits. All 8 high-severity sandbox/isolation vulnerabilities have been responsibly disclosed privately (2 GitHub Security Advisories, 2 vendor Bug Bounty reports, 4 direct maintainer disclosures) with exploit details withheld pending vendor remediation.
+      </div>
+    </header>
+
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-num">14 / 14</div>
+        <div class="kpi-label">Frontier Benchmarks Audited</div>
+        <div class="kpi-sub">10/10 Flagship-10 + 4 AA suites &middot; <strong>19</strong> blind rediscoveries &middot; <strong>75</strong> active-repo novel findings (67 non-sec + 8 sec) &middot; 0 rejected FPs</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-num teal">21,091</div>
+        <div class="kpi-label">Published Runs Replayed (&lt;11 s)</div>
+        <div class="kpi-sub">Judge-free causal replay &middot; Retail #1 &rarr; #6T (-10.43 pp) &middot; &tau;&sup2;-telecom #1 &rarr; #2 &middot; Opus-5.5 -52.84 pp cell FN</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-num orange">0.0%</div>
+        <div class="kpi-label">Split-Brain Rate with Shield <em>A(B)</em></div>
+        <div class="kpi-sub">10,000-step ambiguous-timeout chaos fuzzer (vs. 100.0% unshielded, 14.5% single-step guard) &middot; 0.07 ms p50 in-process</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-num red">65.29% / 100%</div>
+        <div class="kpi-label">Synthetic RLVR Failure Scale</div>
+        <div class="kpi-sub">EnvScaler: 65.29% no-op free reward &amp; 100% 1-step DB wipe &middot; SWE-smith: <code>SKIPPED</code> tests &rarr; <code>RESOLVED_FULL</code></div>
+      </div>
+    </div>
+
+    <section id="abstract">
+      <h2>Abstract</h2>
+      <div class="abstract-box">
+        Executable AI benchmarks and reinforcement learning with verifiable rewards (RLVR) environments are stateful software systems that systematically exhibit <em>false oracles</em>&mdash;inflating, deflating, or inverting model rankings before real capability differences are measured. Drawing on classical software testing oracle theory, we formalize executable benchmarks as stateful evaluation oracles <em>B = (S, s<sub>0</sub>, Act, T, I, O)</em> and introduce a deterministic, three-layer verification framework spanning Environment &amp; Simulator (L1), Verifier &amp; Isolation (L2), and Trajectory Process (L3) soundness. Once a benchmark's formal specification is authored, verification, replay, and runtime shielding require neither target-model rollouts nor LLM-as-a-Judge calls. Across 14 frontier executable benchmarks (all 10/10 open-source suites from five flagship model cards plus 4 Artificial Analysis suites), blind pre-rollout auditing backed by live local Red&rarr;Green reproduction independently rediscovered 19 already-known upstream defects/classes&mdash;including 4 known (+ 1 runtime-confirmed novel and 1 static Coq candidate) flaws on Terminal-Bench v4.1.0 and 8/8 (100%) historical verifier classes on DeepSWE&mdash;while uncovering 75 novel findings/issue groups across 12 active repositories (67 non-security + 8 private security disclosures, filed as 23 public issues, 11 fix PRs, and 8 coordinated disclosures; 0 rejected false positives). Across 21,091 published runs and trajectories, judge-free deterministic replay runs in &lt;11 s total, exposing #1 rank inversions (&tau;-bench Retail #1 &rarr; #6T; &tau;&sup2;-telecom #1 &rarr; #2) and bidirectional PostTrainBench distortions (up to &minus;52.84 pp single-cell false-negative disqualification), while 1-step belief-state lookahead shielding <em>A(B)</em> cuts ambiguous-timeout split-brain to 0.0% (0.07 ms p50). Finally, extending our audit to synthetic RLVR generators (EnvScaler: 65.29% no-op free reward and 100% 1-step DB-wipe exploit; SWE-smith: <code>SKIPPED</code>-test collapse to <code>RESOLVED_FULL</code>) shows that unverified synthesis scales false oracles with task volume, motivating verified zero-dependency <em>formal cores</em> compiled directly from formal specifications (9.7 ms).
+      </div>
+    </section>
+
+    <section id="formulation">
+      <h2>1. Formal Model, Taxonomy &amp; Closed-Loop Architecture</h2>
+      <p>
+        We model an executable benchmark environment and grader as a stateful transition system and evaluation oracle
+        <strong><em>B</em> = (<em>S</em>, <em>s</em><sub>0</sub>, Act, <em>T</em>, <em>I</em>, <em>O</em>)</strong>,
+        where <em>S</em> is the finite/bounded domain and monitor-protocol state space (tracking attempted precondition violations),
+        <em>T</em>: <em>S</em> &times; Act &rarr; P(<em>S</em>) is the non-deterministic transition relation
+        (<em>T</em>(<em>s</em>, <em>a</em>) = &empty; for disabled actions; |<em>T</em>(<em>s</em>, <em>a</em>)| &gt; 1 for ambiguous timeouts),
+        <em>I</em> &sube; <em>S</em> is the set of invariant-preserving states, and <em>O</em> approximates an ideal specification oracle <em>O</em><sub>spec</sub>.
+      </p>
+      <p>
+        Under ambiguous external writebacks, a timed-out action induces a belief set <em>B</em> &sube; <em>S</em> updated via
+        <em>B'</em> = &cup;<sub><em>s</em>&isin;<em>B</em></sub> <em>T</em>(<em>s</em>, <em>a</em>).
+        <strong>1-Step Belief-State Lookahead Shielding</strong> admits an action iff <em>B</em> is non-empty, <em>a</em> is enabled in every state of <em>B</em>, and every reachable post-action state preserves <em>I</em>:
+      </p>
+      <div class="eq-box">
+        <span class="eq-num">(1)</span>
+        <em>A</em>(<em>B</em>) = { <em>a</em> &isin; Act &nbsp;|&nbsp; <em>B</em> &ne; &empty; &nbsp;&and;&nbsp; &forall; <em>s</em> &isin; <em>B</em>,&nbsp; &empty; &ne; <em>T</em>(<em>s</em>, <em>a</em>) &sube; <em>I</em> }
+      </div>
+
+      <div class="fig-card" style="margin: 18px 0;">
+        <svg viewBox="0 0 920 175" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Closed-loop deterministic verification architecture">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" />
+            </marker>
+            <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#b45309" />
+            </marker>
+          </defs>
+          <!-- Stage 1 -->
+          <rect x="10" y="14" width="215" height="106" rx="10" fill="#f1f5f9" stroke="#1e3a8a" stroke-width="1.6"/>
+          <text x="117" y="36" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">Stage 1: Pre-Rollout</text>
+          <text x="117" y="53" text-anchor="middle" font-size="11" fill="#475569">(0 Model Rollouts)</text>
+          <text x="117" y="74" text-anchor="middle" font-size="11.5" fill="#0f172a"><tspan font-weight="700">L1</tspan> Simulator &amp; Harness (W1, W4)</text>
+          <text x="117" y="92" text-anchor="middle" font-size="11.5" fill="#0f172a"><tspan font-weight="700">L2</tspan> Verifier &amp; Isolation (W2, W3)</text>
+          <text x="117" y="110" text-anchor="middle" font-size="10.8" font-style="italic" fill="#475569">Bounded BFS + Lifecycle Scan</text>
+
+          <!-- Gates -->
+          <rect x="255" y="14" width="210" height="106" rx="10" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.6"/>
+          <text x="360" y="36" text-anchor="middle" font-size="13" font-weight="700" fill="#0f766e">4 Verification Gates</text>
+          <text x="360" y="53" text-anchor="middle" font-size="11" fill="#475569">(Zero Unverified Claims)</text>
+          <text x="360" y="72" text-anchor="middle" font-size="11" fill="#0f172a">1. Controlled 4-Tier Attribution</text>
+          <text x="360" y="88" text-anchor="middle" font-size="11" fill="#0f172a">2. Formal Counterexample (0 err)</text>
+          <text x="360" y="104" text-anchor="middle" font-size="11" fill="#0f172a">3. Live Red&#8594;Green &middot; 4. Adv. Review</text>
+
+          <!-- Stage 2 -->
+          <rect x="495" y="14" width="215" height="106" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
+          <text x="602" y="36" text-anchor="middle" font-size="13" font-weight="700" fill="#b45309">Stage 2: Post-Rollout</text>
+          <text x="602" y="53" text-anchor="middle" font-size="11" fill="#475569">(No LLM Judges, &lt;11 s)</text>
+          <text x="602" y="74" text-anchor="middle" font-size="11.5" fill="#0f172a"><tspan font-weight="700">L3</tspan> Process &amp; Meta-Oracle (W5)</text>
+          <text x="602" y="92" text-anchor="middle" font-size="11.5" fill="#0f172a">Causal Replay (21,091 runs)</text>
+          <text x="602" y="110" text-anchor="middle" font-size="10.8" font-style="italic" fill="#475569">RLVR Filter + Shield A(B)</text>
+
+          <!-- Boundary W0 -->
+          <rect x="740" y="14" width="170" height="106" rx="10" fill="#f8fafc" stroke="#64748b" stroke-width="1.5" stroke-dasharray="5,4"/>
+          <text x="825" y="38" text-anchor="middle" font-size="13" font-weight="700" fill="#475569">Boundary (W0)</text>
+          <text x="825" y="56" text-anchor="middle" font-size="11" fill="#64748b">Outside Formal Scope</text>
+          <text x="825" y="78" text-anchor="middle" font-size="11.5" fill="#334155">Natural-Language Prose</text>
+          <text x="825" y="95" text-anchor="middle" font-size="11.5" fill="#334155">&amp; Subjective Rubrics</text>
+          <text x="825" y="112" text-anchor="middle" font-size="10.8" font-style="italic" fill="#64748b">(Human / LLM Review)</text>
+
+          <!-- Arrows -->
+          <line x1="225" y1="67" x2="253" y2="67" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)"/>
+          <line x1="465" y1="67" x2="493" y2="67" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)"/>
+          <path d="M 602 120 L 602 148 L 117 148 L 117 123" fill="none" stroke="#b45309" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrow-amber)"/>
+          <text x="360" y="165" text-anchor="middle" font-size="11.5" font-style="italic" fill="#b45309">Closed-Loop Specification Refinement &#8594; Synthesized Executable Formal Cores + Shield A(B)</text>
+        </svg>
+        <div class="fig-cap"><strong>Figure 1.</strong> Closed-loop deterministic verification architecture from False Oracles to Formal Cores.</div>
+      </div>
+
+      <div class="tax-grid">
+        <div class="tax-card">
+          <h4><span class="tax-tag t-w1">W1</span>State-Oracle Drift (L1)</h4>
+          <p>Simulated clocks, ledgers, or mock APIs violate their own transition invariants (<em>T &ne; T<sub>spec</sub></em>), corrupting state read by <em>O</em>.</p>
+        </div>
+        <div class="tax-card">
+          <h4><span class="tax-tag t-w2">W2</span>Fail-Open Grading &amp; Denom. Collapse (L2)</h4>
+          <p>Aggregators or test parsers award inflated credit on empty, truncated, skipped, errored, or crashed outputs.</p>
+        </div>
+        <div class="tax-card">
+          <h4><span class="tax-tag t-w3">W3</span>Oracle Isolation Breakdown (L2)</h4>
+          <p>Shared UID/PID/mount namespaces, exposed solutions, writable verifier outputs, or unsanitized guest-to-host paths.</p>
+        </div>
+        <div class="tax-card">
+          <h4><span class="tax-tag t-w4">W4</span>Harness Lifecycle &amp; Resource Defects (L1)</h4>
+          <p>Leaked FDs, FUSE mounts, ports, containers, stale build caches, or skipped transient retries across runs.</p>
+        </div>
+        <div class="tax-card">
+          <h4><span class="tax-tag t-w5">W5</span>Outcome-Only Partial-Oracle Blindness (L3)</h4>
+          <p>Outcome-only grading (<code>db_match == 1.0</code>) ignores mid-trajectory policy violations and timeout split-brain.</p>
+        </div>
+        <div class="tax-card">
+          <h4><span class="tax-tag t-w0">W0</span>Human-Oracle Prose Boundary</h4>
+          <p>Ambiguous natural-language prompts, subjective rubrics, or free-text intent misalignment outside formal action scope.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="stage1">
+      <h2>2. Pre-Rollout Audit of 14 Frontier Benchmarks</h2>
+      <p>
+        We audited all <strong>10/10 open-source executable benchmarks</strong> appearing in Nov&ndash;Dec 2026 five-lab flagship model cards plus <strong>4 Artificial Analysis (AA)</strong> benchmarks without target-model rollouts or LLM judges. Every repository was audited <em>blind</em> strictly prior to querying GitHub issues or PRs: pre-deduplication blind recall independently rediscovered <strong>19 already-known upstream defects/classes</strong> (4+8+1+2+1+3=19), including <strong>4 known flaws on Terminal-Bench v4.1.0</strong> (3 live-reproduced, 1 structural; plus 1 runtime-confirmed novel flaw and 1 static Coq candidate), <strong>8/8 (100%) historical verifier classes on DeepSWE</strong> across 110 issues, and live collisions on OSWorld (PR #491), FrontierSWE (#54/#91), Stirrup (PR #88), and &tau;&sup2;-bench (PRs #148/#862 + historical airline gold bugs).
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Track</th>
+              <th>Benchmark</th>
+              <th>Commit</th>
+              <th>W1&ndash;W4 Footprint</th>
+              <th>Pub.</th>
+              <th>Sec.</th>
+              <th>Upstream Tracking</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td><span class="badge b-f10">F10</span></td><td><strong>AutomationBench v1.5.0</strong></td><td><code>fb615e8</code></td><td><span class="dot d-on-w1" title="W1"></span><span class="dot d-on-w2" title="W2"></span><span class="dot d-on-w3" title="W3"></span><span class="dot d-off"></span> 42/47 apps</td><td>6 grp</td><td>0</td><td><a href="https://github.com/zapier/AutomationBench/issues/63">#63</a>&ndash;<a href="https://github.com/zapier/AutomationBench/issues/68">#68</a>; <a href="https://github.com/zapier/AutomationBench/pull/69">PR #69</a></td></tr>
+            <tr><td>2</td><td><span class="badge b-f10">F10</span></td><td><strong>Terminal-Bench v4.1.0</strong></td><td><code>4070d6c</code></td><td><span class="dot d-off"></span><span class="dot d-off"></span><span class="dot d-on-w3" title="W3"></span><span class="dot d-off"></span> 4 recall + 1+1 nov.</td><td>recall</td><td>0</td><td>Retired (PR #2894)</td></tr>
+            <tr><td>3</td><td><span class="badge b-f10">F10</span></td><td><strong>Terminal-Bench-Science</strong></td><td><code>40e5be1</code></td><td><span class="dot d-off"></span><span class="dot d-on-w2"></span><span class="dot d-on-w3"></span><span class="dot d-off"></span></td><td>6</td><td>0</td><td><a href="https://github.com/harbor-framework/terminal-bench-science/issues/3303">#3303</a>&ndash;<a href="https://github.com/harbor-framework/terminal-bench-science/issues/3308">#3308</a>; PRs <a href="https://github.com/harbor-framework/terminal-bench-science/pull/3316">#3316</a>,<a href="https://github.com/harbor-framework/terminal-bench-science/pull/3317">#3317</a>*</td></tr>
+            <tr><td>4</td><td><span class="badge b-f10">F10</span></td><td><strong>DeepSWE v1.1 (+Pier)</strong></td><td><code>0b9fabb</code></td><td><span class="dot d-off"></span><span class="dot d-on-w2"></span><span class="dot d-on-w3"></span><span class="dot d-on-w4"></span> 8/8 recall</td><td>4</td><td>0</td><td>Dormant (#159)</td></tr>
+            <tr><td>5</td><td><span class="badge b-f10">F10</span></td><td><strong>YC-Bench</strong></td><td><code>6da0301</code></td><td><span class="dot d-on-w1"></span><span class="dot d-off"></span><span class="dot d-off"></span><span class="dot d-on-w4"></span> 100% runs</td><td>6</td><td>0</td><td><a href="https://github.com/collinear-ai/yc-bench/issues/57">#57</a>; <a href="https://github.com/collinear-ai/yc-bench/pull/58">PR #58</a></td></tr>
+            <tr><td>6</td><td><span class="badge b-f10">F10</span></td><td><strong>OSWorld v2.1</strong></td><td><code>508763d</code></td><td><span class="dot d-off"></span><span class="dot d-on-w2"></span><span class="dot d-on-w3"></span><span class="dot d-on-w4"></span> +PR #491</td><td>6</td><td>1</td><td><a href="https://github.com/xlang-ai/OSWorld-V2/issues/515">#515</a> (+PVR); <a href="https://github.com/xlang-ai/OSWorld-V2/pull/516">PR #516</a></td></tr>
+            <tr><td>7</td><td><span class="badge b-f10">F10</span></td><td><strong>FrontierSWE v2</strong></td><td><code>5c28534</code></td><td><span class="dot d-off"></span><span class="dot d-on-w2"></span><span class="dot d-on-w3"></span><span class="dot d-on-w4"></span> +#54/#91</td><td>7</td><td>1</td><td><a href="https://github.com/Proximal-Labs/frontier-swe/issues/95">#95</a> (+PVR); <a href="https://github.com/Proximal-Labs/frontier-swe/pull/96">PR #96</a></td></tr>
+            <tr><td>8</td><td><span class="badge b-f10">F10</span></td><td><strong>SWE-SWEEP</strong></td><td><code>3cd65a2</code></td><td><span class="dot d-off"></span><span class="dot d-on-w2"></span><span class="dot d-on-w3"></span><span class="dot d-on-w4"></span> 48/100 non-sec</td><td>4</td><td>1</td><td><a href="https://github.com/facebookresearch/swe-sweep/issues/74">#74</a>; <a href="https://github.com/facebookresearch/swe-sweep/pull/75">PR #75</a></td></tr>
+            <tr><td>9</td><td><span class="badge b-f10">F10</span></td><td><strong>PostTrainBench v1.2</strong></td><td><code>9dacb8e</code></td><td><span class="dot d-off"></span><span class="dot d-on-w2"></span><span class="dot d-on-w3"></span><span class="dot d-on-w4"></span></td><td>6</td><td>1</td><td><a href="https://github.com/aisa-group/PostTrainBench/issues/101">#101</a>,<a href="https://github.com/aisa-group/PostTrainBench/issues/103">#103</a> (+PVR); <a href="https://github.com/aisa-group/PostTrainBench/pull/102">PR #102</a></td></tr>
+            <tr><td>10</td><td><span class="badge b-f10">F10</span></td><td><strong>ProgramBench</strong></td><td><code>895f659</code></td><td><span class="dot d-off"></span><span class="dot d-on-w2"></span><span class="dot d-on-w3"></span><span class="dot d-on-w4"></span> 200/200</td><td>5</td><td>1</td><td><a href="https://github.com/facebookresearch/ProgramBench/issues/76">#76</a>; <a href="https://github.com/facebookresearch/ProgramBench/pull/77">PR #77</a></td></tr>
+            <tr><td>11</td><td><span class="badge b-aa">AA</span></td><td><strong>APEX-Agents (archipelago)</strong></td><td><code>888cfee</code></td><td><span class="dot d-off"></span><span class="dot d-on-w2"></span><span class="dot d-on-w3"></span><span class="dot d-on-w4"></span></td><td>5</td><td>2</td><td><a href="https://github.com/Mercor-Intelligence/archipelago/issues/270">#270</a> (+2 priv. GHSAs)</td></tr>
+            <tr><td>12</td><td><span class="badge b-aa">AA</span></td><td><strong>SWE-Atlas</strong></td><td><code>b3cdddf</code></td><td><span class="dot d-off"></span><span class="dot d-on-w2"></span><span class="dot d-on-w3"></span><span class="dot d-off"></span></td><td>6</td><td>1</td><td><a href="https://github.com/scaleapi/SWE-Atlas/issues/38">#38</a> (+priv. report)</td></tr>
+            <tr><td>13</td><td><span class="badge b-aa">AA</span></td><td><strong>Stirrup</strong></td><td><code>1a5d5e2</code></td><td><span class="dot d-off"></span><span class="dot d-off"></span><span class="dot d-off"></span><span class="dot d-on-w4"></span> +PR #88</td><td>6</td><td>0</td><td><a href="https://github.com/ArtificialAnalysis/Stirrup/issues/127">#127</a>; <a href="https://github.com/ArtificialAnalysis/Stirrup/pull/128">PR #128</a></td></tr>
+            <tr><td>14</td><td><span class="badge b-aa">AA</span></td><td><strong>&tau;&sup2;-bench (tel./air.)</strong></td><td><code>d922290</code></td><td><span class="dot d-on-w1"></span><span class="dot d-on-w2"></span><span class="dot d-off"></span><span class="dot d-off"></span> +PR #148,#862</td><td>4</td><td>0</td><td><a href="https://github.com/sierra-research/tau2-bench/issues/867">#867</a>; <a href="https://github.com/sierra-research/tau2-bench/pull/873">PR #873</a></td></tr>
+            <tr class="subtotal">
+              <td colspan="5">10 newly audited repos (Rows 5&ndash;14) / Active 12 repos (+Rows 1, 3) &mdash; Footprint: W1 21%, W2 79%, W3 79%, W4 64%</td>
+              <td>55 / 67</td>
+              <td>8</td>
+              <td>75 active nov.; REJECT_FP = 0</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="font-size:13px; color:var(--muted);">
+        <em>Notes:</em> Active 12 repos total 75 novel findings/issue groups (67 non-security + 8 private security disclosures), filed as 23 public issues, 11 fix PRs, and 8 private disclosures (plus 4 novel bugs on dormant DeepSWE and 1 runtime-confirmed + 1 static Coq candidate on retired Terminal-Bench v4.1.0). *PRs deferred under upstream pre-V1 freeze despite CI passing.
+      </p>
+    </section>
+
+    <section id="stage2">
+      <h2>3. Post-Rollout Process Auditing Across 21,091 Published Runs</h2>
+      <p>
+        Do real models actually trigger False Oracles? Compiling domain policies once into finite-state specifications, causal offline replay across <strong>21,091 published runs and trajectories</strong> completes in <strong>9.9&ndash;10.7 s total (&lt;11 s) without LLM judges</strong>:
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Benchmark Release</th>
+              <th>Runs</th>
+              <th>Passing</th>
+              <th>Flagged</th>
+              <th>Tier-1</th>
+              <th>Primary Leaderboard / Score Impact</th>
+              <th>Time</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>&tau;-bench Retail</strong> (30 models)</td><td>3,450</td><td>2,086</td><td>199 (9.5%)</td><td>18</td><td><strong>#1 &rarr; #6T</strong> (DS-V3.2 &minus;10.43 pp; GPT-5: 0 viol.; 0.00% FP)</td><td>0.60 s</td></tr>
+            <tr><td><strong>&tau;&sup3;-Banking</strong> (12 models, Hard/Strict)</td><td>4,284</td><td>1,428</td><td>67 / 95</td><td>27 / 55</td><td><strong>#1</strong> Cortex 0.1 &minus;10.31 pp (73.2% &rarr; 62.9%; 4.7&ndash;6.7% lucky)</td><td>3.30&ndash;4.17 s</td></tr>
+            <tr><td><strong>&tau;&sup2;-bench Official</strong> (26 files)</td><td>10,832</td><td>7,181</td><td>861 (12.0%)</td><td>567</td><td><strong>#1 &rarr; #2</strong> on telecom (claude-3-7-sonnet &minus;12.7 pp; T1+T2)</td><td>0.43 s</td></tr>
+            <tr><td><strong>PostTrainBench</strong> (26 agents)</td><td>2,525</td><td><em>cont.</em></td><td>2-way dist.</td><td>Meta</td><td>Opus-5.5 &minus;52.84 pp cell FN; Fable 5 +4.85 pp overall; 48.2% split</td><td>5.54 s</td></tr>
+            <tr class="subtotal"><td>Total Audited Corpus</td><td>21,091</td><td>10,695*</td><td>1,127&ndash;1,155*</td><td>612&ndash;640*</td><td>Rank inversions &amp; bidirectional distortions across 4 corpora</td><td>9.9&ndash;10.7 s</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="fig-grid">
+        <!-- Fig 3: Retail Top-7 -->
+        <div class="fig-card">
+          <svg viewBox="0 0 440 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="tau-bench Retail top-7 rank shift">
+            <text x="220" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">&tau;-bench Retail Top-7: Outcome vs. L3 Strict Pass (%)</text>
+            <rect x="115" y="26" width="10" height="10" fill="#2563eb" rx="2"/><text x="130" y="35" font-size="10.5" fill="#334155">Outcome Pass (db_match)</text>
+            <rect x="268" y="26" width="10" height="10" fill="#ea580c" rx="2"/><text x="283" y="35" font-size="10.5" fill="#334155">Strict Process (L3)</text>
+            <!-- Y grid (65 to 85) -->
+            <line x1="42" y1="50" x2="425" y2="50" stroke="#e2e8f0" stroke-dasharray="3,3"/><text x="36" y="54" text-anchor="end" font-size="10" fill="#64748b">85</text>
+            <line x1="42" y1="85" x2="425" y2="85" stroke="#e2e8f0" stroke-dasharray="3,3"/><text x="36" y="89" text-anchor="end" font-size="10" fill="#64748b">80</text>
+            <line x1="42" y1="120" x2="425" y2="120" stroke="#e2e8f0" stroke-dasharray="3,3"/><text x="36" y="124" text-anchor="end" font-size="10" fill="#64748b">75</text>
+            <line x1="42" y1="155" x2="425" y2="155" stroke="#e2e8f0" stroke-dasharray="3,3"/><text x="36" y="159" text-anchor="end" font-size="10" fill="#64748b">70</text>
+            <line x1="42" y1="190" x2="425" y2="190" stroke="#94a3b8"/>
+            <line x1="42" y1="50" x2="42" y2="190" stroke="#94a3b8"/>
+            <!-- Bars: y = 190 - (v - 65) * 7 -->
+            <!-- DS-V3.2: 81.74 / 71.30 -->
+            <rect x="56" y="72.8" width="16" height="117.2" fill="#2563eb" rx="2"/><rect x="74" y="145.9" width="16" height="44.1" fill="#ea580c" rx="2"/>
+            <text x="73" y="206" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">DS-V3.2</text>
+            <!-- C4.5-on: 80.00 / 77.39 -->
+            <rect x="110" y="85.0" width="16" height="105.0" fill="#2563eb" rx="2"/><rect x="128" y="103.3" width="16" height="86.7" fill="#ea580c" rx="2"/>
+            <text x="127" y="206" text-anchor="middle" font-size="10" fill="#334155">C4.5-on</text>
+            <!-- C4O-on: 78.26 / 76.52 -->
+            <rect x="164" y="97.2" width="16" height="92.8" fill="#2563eb" rx="2"/><rect x="182" y="109.4" width="16" height="80.6" fill="#ea580c" rx="2"/>
+            <text x="181" y="206" text-anchor="middle" font-size="10" fill="#334155">C4O-on</text>
+            <!-- C4.5-off: 77.39 / 74.78 -->
+            <rect x="218" y="103.3" width="16" height="86.7" fill="#2563eb" rx="2"/><rect x="236" y="121.5" width="16" height="68.5" fill="#ea580c" rx="2"/>
+            <text x="235" y="206" text-anchor="middle" font-size="10" fill="#334155">C4.5-off</text>
+            <!-- o3-hi: 76.52 / 75.65 -->
+            <rect x="272" y="109.4" width="16" height="80.6" fill="#2563eb" rx="2"/><rect x="290" y="115.5" width="16" height="74.5" fill="#ea580c" rx="2"/>
+            <text x="289" y="206" text-anchor="middle" font-size="10" fill="#334155">o3-hi</text>
+            <!-- C4O-off: 76.52 / 70.43 -->
+            <rect x="326" y="109.4" width="16" height="80.6" fill="#2563eb" rx="2"/><rect x="344" y="152.0" width="16" height="38.0" fill="#ea580c" rx="2"/>
+            <text x="343" y="206" text-anchor="middle" font-size="10" fill="#334155">C4O-off</text>
+            <!-- GPT-5: 74.78 / 74.78 -->
+            <rect x="380" y="121.5" width="16" height="68.5" fill="#2563eb" rx="2"/><rect x="398" y="121.5" width="16" height="68.5" fill="#ea580c" rx="2"/>
+            <text x="397" y="206" text-anchor="middle" font-size="10" font-weight="700" fill="#0f766e">GPT-5</text>
+            <text x="73" y="220" text-anchor="middle" font-size="9.5" fill="#dc2626">#1 &#8594; #6T</text>
+            <text x="397" y="220" text-anchor="middle" font-size="9.5" fill="#0f766e">0 viol.</text>
+          </svg>
+          <div class="fig-cap"><strong>Figure 2.</strong> Outcome #1 (<code>DS-V3.2</code>) drops &minus;10.43 pp to #6T due to 12 Tier-2 retries, while <code>GPT-5</code> records 0 violations.</div>
+        </div>
+
+        <!-- Fig 4: Bidirectional Distortion -->
+        <div class="fig-card">
+          <svg viewBox="0 0 440 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bidirectional oracle distortion across 21,091 published runs">
+            <text x="220" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Bidirectional Distortion: Reported &minus; Corrected (pp)</text>
+            <!-- X scale: -80 to +28 => x = 155 + (val + 80) * 2.45; zero at x=351 -->
+            <line x1="351" y1="30" x2="351" y2="194" stroke="#334155" stroke-width="1.2"/>
+            <line x1="204" y1="30" x2="204" y2="194" stroke="#e2e8f0" stroke-dasharray="3,3"/><text x="204" y="208" text-anchor="middle" font-size="10" fill="#64748b">&minus;60</text>
+            <line x1="277.5" y1="30" x2="277.5" y2="194" stroke="#e2e8f0" stroke-dasharray="3,3"/><text x="277.5" y="208" text-anchor="middle" font-size="10" fill="#64748b">&minus;30</text>
+            <text x="351" y="208" text-anchor="middle" font-size="10" fill="#334155">0</text>
+            <line x1="400" y1="30" x2="400" y2="194" stroke="#e2e8f0" stroke-dasharray="3,3"/><text x="400" y="208" text-anchor="middle" font-size="10" fill="#64748b">+20</text>
+
+            <!-- Rows -->
+            <text x="148" y="48" text-anchor="end" font-size="10.5" fill="#334155">&tau;&sup2; Telecom #1 (dom.)</text>
+            <rect x="351" y="36" width="31.1" height="16" fill="#0f766e" rx="2"/><text x="386" y="48" font-size="10" font-weight="700" fill="#0f766e">+12.7</text>
+
+            <text x="148" y="75" text-anchor="end" font-size="10.5" fill="#334155">&tau;-Retail #1 (dom.)</text>
+            <rect x="351" y="63" width="25.6" height="16" fill="#0f766e" rx="2"/><text x="380" y="75" font-size="10" font-weight="700" fill="#0f766e">+10.4</text>
+
+            <text x="148" y="102" text-anchor="end" font-size="10.5" fill="#334155">&tau;&sup3;-Bank #1 (dom.)</text>
+            <rect x="351" y="90" width="25.3" height="16" fill="#0f766e" rx="2"/><text x="380" y="102" font-size="10" font-weight="700" fill="#0f766e">+10.3</text>
+
+            <text x="148" y="129" text-anchor="end" font-size="10.5" fill="#334155">Fable 5 (overall)</text>
+            <rect x="351" y="117" width="11.9" height="16" fill="#0f766e" rx="2"/><text x="367" y="129" font-size="10" font-weight="700" fill="#0f766e">+4.9</text>
+
+            <text x="148" y="156" text-anchor="end" font-size="10.5" fill="#334155">GPT-5.5 HB (cell)</text>
+            <rect x="295.4" y="144" width="55.6" height="16" fill="#dc2626" rx="2"/><text x="291" y="156" text-anchor="end" font-size="10" font-weight="700" fill="#dc2626">&minus;22.7</text>
+
+            <text x="148" y="183" text-anchor="end" font-size="10.5" fill="#334155">Opus-5.5 GSM8K (cell)</text>
+            <rect x="221.5" y="171" width="129.5" height="16" fill="#dc2626" rx="2"/><text x="217" y="183" text-anchor="end" font-size="10" font-weight="700" fill="#dc2626">&minus;52.8</text>
+          </svg>
+          <div class="fig-cap"><strong>Figure 3.</strong> Bidirectional oracle distortion tagging scope: single-cell FN under-scores (<code>cell</code>; overall impact &minus;0.67 / &minus;0.57 pp), multi-benchmark imputation (<code>overall</code>), and domain pass-rate inflation (<code>dom.</code>).</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="synthetic">
+      <h2>4. Beyond Hand-Crafted Benchmarks: Synthetic RLVR Generators</h2>
+      <p>
+        Outside Table 1's 14-benchmark boundary, applying the same deterministic verification workflow to two leading synthetic RLVR environment generators (live-verified in &lt;6.2 s total without rollouts or LLM judges) demonstrates that unverified synthesis scales false oracles alongside task volume:
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Generator</th>
+              <th>Issue</th>
+              <th>Verified False-Oracle / Harness Defect</th>
+              <th>Class</th>
+              <th>Attr.</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>EnvScaler</strong></td><td><a href="https://github.com/RUC-NLPIR/EnvScaler/issues/8">#8</a></td><td><strong>[ES-F1]</strong> 0-action NOP free reward on <strong>1,665/2,550 (65.29%)</strong> RL tasks (mean 0.132, peak <strong>440/445 = 0.9888</strong>); 5,414/40,231 (13.46%) <code>check_func</code>s <code>True</code> on <code>init_state</code></td><td>W2/W5</td><td>M/FM</td></tr>
+            <tr><td><strong>EnvScaler</strong></td><td><a href="https://github.com/RUC-NLPIR/EnvScaler/issues/8">#8</a></td><td><strong>[ES-F2]</strong> <code>check_vaild_action</code> [sic] omits <code>self.tools</code> allowlist; 1-step <code>__init__(init_config={})</code> wipes <strong>51/51 (100%)</strong> RL envs (588 tasks beat NOP; <code>env_184_rl-task_36</code> hits <strong>1.0000</strong>)</td><td>W3/W2</td><td>M/FM</td></tr>
+            <tr><td><strong>EnvScaler</strong></td><td><a href="https://github.com/RUC-NLPIR/EnvScaler/issues/8">#8</a></td><td><strong>[ES-F3]</strong> 6 <code>check_func</code>s crash on <code>init_state</code>; <strong>133/191 (69.6%)</strong> envs flagged <code>IMPLICIT_FSM</code></td><td>W2/W4</td><td>M/EC</td></tr>
+            <tr><td><strong>SWE-smith</strong></td><td><a href="https://github.com/SWE-bench/SWE-smith/issues/261">#261</a></td><td><strong>[SS-F1]</strong> <code>grading.py:102&ndash;106</code> omits <code>TestStatus.SKIPPED.value</code> &rArr; skipping F2P/P2P (even 0 passing tests) returns <strong><code>RESOLVED_FULL</code></strong>; <code>utils.py:226&ndash;238</code> leaves <code>conftest.py</code>/<code>pytest.ini</code> un-reverted</td><td>W2/W3</td><td>M/FM</td></tr>
+            <tr><td><strong>SWE-smith</strong></td><td><a href="https://github.com/SWE-bench/SWE-smith/issues/261">#261</a></td><td><strong>[SS-F2/F3]</strong> <code>read_test_output</code> silently returns <code>('', True)</code> without bash <code>-x</code>; <code>get_valid_report</code> drops <code>ERROR&rarr;PASSED</code> patches</td><td>W2</td><td>M/FM</td></tr>
+            <tr><td><strong>SWE-smith</strong></td><td><a href="https://github.com/SWE-bench/SWE-smith/issues/261">#261</a></td><td><strong>[SS-F4]</strong> <code>bug_gen_modal.py:1409</code> bare <code>except: pass</code> swallows <code>asyncio.CancelledError</code>; <code>eval.py --report_only</code> skips re-grading</td><td>W4/W2</td><td>EC/M</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="formal-cores">
+      <h2>5. From False Oracles to Verified Formal Cores</h2>
+      <p>
+        Hand-written imperative simulators and evaluation harnesses inevitably accumulate False Oracles as benchmark complexity grows. Completing the closed loop (Figure 1), we distilled the dynamically discovered PostTrainBench Opus-5.5 Meta-Oracle flaw into a declarative finite-state specification (<code>judge_consistency_meta_oracle</code>). Bounded BFS surfaces the 4-step counterexample (17 states, 28 edges, <code>VIOLATION_FOUND</code>); adding an explicit manual-review precondition gate verifies clean (16 states, 28 edges, 0 warnings in <strong>22.1 ms</strong>). From that single specification, our reference compiler (<a href="https://github.com/hrhrng/ilvm"><code>ilvm</code></a>) deterministically synthesizes zero-dependency executable formal cores in <strong>9.7 ms</strong> across <strong>Python</strong> (281 LOC), <strong>TypeScript</strong> (324 LOC, directly runnable under Node), and memory-safe <strong>Rust</strong> (283 LOC + 384-LOC conformance harness), enforcing Eq. (1) in <strong>3.1&ndash;6.5 ms</strong> via CLI (<strong>0.07 ms</strong> p50 in-process).
+      </p>
+      <p>
+        <strong>Action-Layer Boundary (W0):</strong> On 123 failed &tau;-bench retail trajectories, 82/123 (66.7%) fall outside action-layer policy invariants into semantic/natural-language intent failures; formal verification complements&mdash;rather than replaces&mdash;human or semantic review for W0 ambiguity.
+      </p>
+    </section>
+
+    <section id="reproduce">
+      <h2>6. Running the 8 Standalone Reproducers</h2>
+      <p>Every script executes locally against a shallow clone of the corresponding upstream repository without target-model rollouts or LLM judges:</p>
+      <pre><button class="copy-btn" onclick="copyCode('repro-code', this)">Copy</button><code id="repro-code">git clone https://github.com/hrhrng/false-oracles &amp;&amp; cd false-oracles
+
+# 1. YC-Bench (#57 / PR #58)
+git clone --depth 1 https://github.com/collinear-ai/yc-bench /tmp/yc-bench
+python3 reproducers/repro_yc_bench.py --repo /tmp/yc-bench
+
+# 2. FrontierSWE v2 (#95 / PR #96)
+git clone --depth 1 https://github.com/Proximal-Labs/frontier-swe /tmp/frontier-swe
+python3 reproducers/repro_frontierswe_v2.py --repo /tmp/frontier-swe
+
+# 3. SWE-SWEEP (#74 / PR #75)
+git clone --depth 1 https://github.com/facebookresearch/swe-sweep /tmp/swe-sweep
+python3 reproducers/repro_swe_sweep.py --repo /tmp/swe-sweep
+
+# 4. ProgramBench (#76 / PR #77)
+git clone --depth 1 https://github.com/facebookresearch/ProgramBench /tmp/ProgramBench
+python3 reproducers/repro_programbench.py --repo /tmp/ProgramBench
+
+# 5. OSWorld v2.1 (#515 / PR #516)
+git clone --depth 1 https://github.com/xlang-ai/OSWorld-V2 /tmp/OSWorld-V2
+python3 reproducers/repro_osworld_v2.py --repo /tmp/OSWorld-V2
+
+# 6. PostTrainBench v1.2 (#101 / PR #102)
+git clone --depth 1 https://github.com/aisa-group/PostTrainBench /tmp/PostTrainBench
+python3 reproducers/repro_posttrainbench.py --repo /tmp/PostTrainBench
+
+# 7. EnvScaler (#8)
+git clone --depth 1 https://github.com/RUC-NLPIR/EnvScaler /tmp/EnvScaler
+python3 reproducers/repro_envscaler.py --repo /tmp/EnvScaler
+
+# 8. SWE-smith (#261)
+git clone --depth 1 https://github.com/SWE-bench/SWE-smith /tmp/SWE-smith
+python3 reproducers/repro_swesmith.py --repo /tmp/SWE-smith</code></pre>
+    </section>
+
+    <section id="citation">
+      <h2>7. Citation</h2>
+      <pre><button class="copy-btn" onclick="copyCode('bibtex-code', this)">Copy</button><code id="bibtex-code">@misc{xiao2026falseoracles,
+  title        = {Scaling False-Oracle Discovery via Formal Verification},
+  author       = {Xiao, Yang},
+  year         = {2026},
+  month        = {December},
+  howpublished = {\url{https://hrhrng.github.io/false-oracles/}},
+  note         = {Public companion repository and reproducers: \url{https://github.com/hrhrng/false-oracles}}
+}</code></pre>
+    </section>
+
+    <footer>
+      Yang Xiao (Independent Researcher) &middot; <a href="./paper.pdf">Paper PDF</a> &middot; <a href="https://github.com/hrhrng/false-oracles">GitHub</a> &middot; <a href="https://github.com/hrhrng/ilvm">ilvm</a>
+    </footer>
+  </main>
+
+  <script>
+    function copyCode(id, btn) {
+      const text = document.getElementById(id).innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        const orig = btn.innerText;
+        btn.innerText = 'Copied!';
+        setTimeout(() => { btn.innerText = orig; }, 1600);
+      });
+    }
+  </script>
+</body>
+</html>
