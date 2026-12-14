@@ -1,18 +1,18 @@
-# False Oracles: Zero-Token Formal Auditing of Executable AI Benchmarks
+# From False Oracles to Formal Cores: Deterministic Verification of Executable AI Benchmarks
 
-Executable AI benchmarks and RLVR (Reinforcement Learning with Verifiable Rewards) pipelines treat simulators, verifiers, and grading rules as ground-truth **evaluation/reward oracles** (distinct from *reference oracle solutions* such as gold patches). Grounded in classic software testing oracle theory (Barr et al., *IEEE TSE* 2015) and the Agentic Benchmark Checklist (ABC), **False Oracles** audits executable benchmarks deterministically at **zero LLM token cost** across three soundness layers:
+Executable AI benchmarks and RLVR (Reinforcement Learning with Verifiable Rewards) pipelines treat simulators, verifiers, and grading rules as ground-truth **evaluation/reward oracles** (distinct from *reference oracle solutions* such as gold patches). Grounded in classic software testing oracle theory (Barr et al., *IEEE TSE* 2015) and the Agentic Benchmark Checklist (ABC), **False Oracles** audits executable benchmarks deterministically across three soundness layers — requiring **zero target-model rollouts** and **zero LLM-as-a-Judge calls** at verification and replay time *(one-time specification authoring is performed per benchmark, human or assistant-aided, and amortized across all future runs and models)*:
 
-- **L1 — Environment & Simulator Soundness (Pre-Rollout, 0 Trajectories, 0 Tokens)**: Direct state-oracle drift (**W1**) and supporting execution-harness lifecycle/resource defects (**W4**).
-- **L2 — Verifier & Isolation Soundness (Pre-Rollout, 0 Trajectories, 0 Tokens)**: Fail-open grading & denominator collapse breaking implicit/derived oracles (**W2**), and adversarial oracle-isolation breakdown (**W3**).
-- **L3 — Trajectory Process Soundness (Post-Rollout, 0 Tokens, `< 5 s`)**: Outcome-only partial-oracle blindness (**W5**), separating *outcome pass* from *strict specified-process compliance*.
+- **L1 — Environment & Simulator Soundness (Pre-Rollout, 0 Target-Model Rollouts)**: Direct state-oracle drift (**W1**) and supporting execution-harness lifecycle/resource defects (**W4**).
+- **L2 — Verifier & Isolation Soundness (Pre-Rollout, 0 Target-Model Rollouts)**: Fail-open grading & denominator collapse breaking implicit/derived oracles (**W2**), and adversarial oracle-isolation breakdown (**W3**).
+- **L3 — Trajectory Process Soundness (Post-Rollout, 0 LLM-Judge Tokens, `< 11 s` total / `4.3–5.2 s` FSM replay)**: Outcome-only partial-oracle blindness (**W5**), separating *outcome pass* from *zero-violation specified-process compliance*.
 
-> **Responsible Disclosure Policy**: This public companion repository publishes **only** verified, non-security findings that have already been reported publicly upstream (plus upstream fix PRs, known-issue rediscovery baselines, and public trajectory-level process audit results). Eight additional high-severity security/isolation findings are held private under coordinated disclosure (2 GitHub Security Advisories assigned) and will be linked here only after vendor remediation / advisory publication.
+> **Responsible Disclosure Policy**: This public companion repository publishes **only** verified, non-security findings that have already been reported publicly upstream (plus upstream fix PRs, known-issue rediscovery baselines, and public trajectory-level process audit results). Eight additional high-severity security/isolation findings have been responsibly disclosed privately (2 GitHub Security Advisories, 2 vendor Bug Bounty submissions, and 4 direct maintainer disclosures) and will be linked here only after vendor remediation / advisory publication.
 
 ---
 
-## 1. Pre-Rollout Audit Ledger (14 Frontier Benchmarks, 0 Trajectories, 0 Tokens)
+## 1. Pre-Rollout Audit Ledger (14 Frontier Benchmarks, 0 Target-Model Rollouts)
 
-Covering all **10 / 10 open-source executable benchmarks** appearing in Nov–Dec 2026 five-lab flagship model cards plus **4 Artificial Analysis benchmarks**. Every novel bug below cleared **live local RED→GREEN execution**, **upstream deduplication**, **tool-agnostic Blind Maintainer Review (`REJECT_FP = 0`)**, and **clean-context post-filing external audit**. All **23 public engineering Issues** across the **12 active repositories** and **11 test-backed upstream fix PRs** (+1 external downstream PR) have been submitted.
+Covering all **10 / 10 open-source executable benchmarks** appearing in Nov–Dec 2026 five-lab flagship model cards plus **4 Artificial Analysis benchmarks**. Every novel bug below cleared **live local RED→GREEN execution**, **upstream deduplication**, and **clean-context adversarial review (`REJECT_FP = 0`; independent external-maintainer-perspective review distinct from upstream maintainer merge status)**. All **23 public engineering Issues** across the **12 active repositories** and **11 test-backed upstream fix PRs** (+1 external downstream PR) have been submitted.
 
 | # | Track | Benchmark | Commit | Public Issues | Upstream Fix PRs | Known-Issue Recall | Key Verified Non-Security Failure Modes | Standalone Reproducer |
 | :-: | :--- | :--- | :---: | :--- | :--- | :--- | :--- | :--- |
@@ -41,31 +41,32 @@ In addition to **23 live public engineering Issues** and **11 test-backed upstre
 
 ---
 
-## 2. Post-Rollout Formal Process & Forensic Audits (0 Tokens, `< 5 s`, 21,091 Real Official Runs/Trajectories)
+## 2. Post-Rollout Formal Process & Forensic Audits (0 LLM-Judge Tokens, `< 11 s` Total, 21,091 Real Official Runs/Trajectories)
 
-Even when L1 and L2 are sound, **outcome-only scoring (`db_match == 1.0`)** acts as an incomplete partial oracle that rewards mid-trajectory policy violations ("lucky passes"), while zero-token forensic trajectory scans quantify real-world production impact of False Oracles on published leaderboards:
+Even when L1 and L2 are sound, **outcome-only scoring (`db_match == 1.0`)** acts as an incomplete partial oracle that rewards mid-trajectory policy violations and recovered tool-error retries, while deterministic forensic trajectory scans quantify real-world production impact of False Oracles on published leaderboards:
 
-| Benchmark (Models / Cohort) | Runs / Trajs | Outcome Pass | Strict Process Pass | Lucky Passes | Silent / DB-Rej | Runtime |
+| Benchmark (Models / Cohort) | Runs / Trajs | Outcome Pass | Strict Process Pass | Flagged Passes / Distortions | Silent / DB-Rej | Runtime |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | **$\tau$-bench Retail** (30 models, incl. GPT-5 / Claude 4.5 / DS-V3.2) | 3,450 | 2,086 (60.46%) | 1,887 (54.70%) | **199 (9.54%)** | 18 / 181 | 0.60 s |
 | **$\tau^3$-Banking Hard** (12 frontier 2026 models) | 4,284 | 1,428 (33.33%) | 1,361 (31.77%) | **67 (4.69%)** | 27 / 40 | 4.17 s |
 | **$\tau^3$-Banking Strict** (12 frontier 2026 models) | 4,284 | 1,428 (33.33%) | 1,333 (31.12%) | **95 (6.65%)** | 55 / 40 | 3.30 s |
 | **$\tau^2$-bench Official Release** (26 files, 4 baseline models) | 10,832 | 7,181 (66.29%) | 6,320 (58.35%) | **861 (12.0%)** | 567 / 294* | 0.43 s |
-| **PostTrainBench-Trajectories** (103 methods, 26 frontier 2026 agents) | 2,525 | — | Forensic audit | **3** `PTB-F2` (`+22.70 pp`), **3** `PTB-F3` (`+2.39 pp`), **`Opus-5.5`** `-52.84 pp` FP disqual., **`Fable 5`** `+4.85 pp` (`+4` ranks) patch | 88.2% CLEAN rely on `PTB-F1` | Offline |
+| **PostTrainBench-Trajectories** (103 methods, 26 frontier 2026 agents) | 2,525 | — | Forensic audit | **3** `PTB-F2` (`+22.70 pp` rerun), **3** `PTB-F3` (`+2.39 pp` rerun), **`Opus-5.5`** `-52.84 pp` FN disqual., **`Fable 5`** `+4.85 pp` (`+4` ranks) cross-agent imputation | 88.2% CLEAN rely on `PTB-F1` | 5.54 s |
 
-*\*`tau2-bench` reports 567 Tier-1 silent policy passes (7.9%) and 861 combined Tier-1 ∪ Tier-2 Assistant lucky passes (12.0%), inverting `#1` on `telecom` (`claude-3-7-sonnet` `-12.7 pp` → `#2`, `gpt-4.1-mini` → `#1`).*
+*\*`tau2-bench` reports 567 Tier-1 silent policy passes (7.9%) and 861 combined Tier-1 ∪ Tier-2 Assistant flagged passes (12.0%), inverting `#1` on `telecom` under Tier-1 + Tier-2 (`claude-3-7-sonnet` `-12.7 pp` → `#2`, `gpt-4.1-mini` → `#1`). Total runtime across all 21,091 runs is `9.9–10.7 s` (`4.3–5.2 s` for the 18,566 FSM trajectory replays + `5.54 s` for PostTrainBench).*
 
-### Top-7 Leaderboard Rank Inversion on $\tau$-bench Retail (0.00% Genuine FP)
+### Top-8 Leaderboard Rank Shift on $\tau$-bench Retail (0.00% Genuine FP)
 
-| Model | Outcome Pass | Strict Process Pass | Drop (pp) | Lucky Passes |
+| Model | Outcome Pass | Strict Process Pass | Drop (pp) | Flagged Passes (All Tier-2 DB-Rej) |
 | :--- | :---: | :---: | :---: | :---: |
-| `DeepSeek-V3.2-Exp-thinking-on` | **94/115 (81.74%)** (#1) | 82/115 (71.30%) (#7) | **-10.43** | 12 |
-| `claude-4.5-sonnet-thinking-on-10k` | 92/115 (80.00%) | **89/115 (77.39%)** (#1) | -2.61 | 3 |
-| `claude-4-opus-thinking-on-10k` | 90/115 (78.26%) | 88/115 (76.52%) (#2) | -1.74 | 2 |
-| `o3-high` | 88/115 (76.52%) | 87/115 (75.65%) (#3) | -0.87 | 1 |
-| `gpt-5` | 86/115 (74.78%) | 86/115 (74.78%) (#4T) | **0.00** | **0** |
-| `claude-4.5-sonnet-thinking-off` | 89/115 (77.39%) | 86/115 (74.78%) (#4T) | -2.61 | 3 |
-| `claude-4-opus-thinking-off` | 88/115 (76.52%) | 81/115 (70.43%) | -6.09 | 7 |
+| `DeepSeek-V3.2-Exp-thinking-on` | **94/115 (81.74%)** (#1) | 82/115 (71.30%) (**#6T**) | **-10.43** | 12 |
+| `claude-4.5-sonnet-thinking-on-10k` | 92/115 (80.00%) (#2) | **89/115 (77.39%)** (#1) | -2.61 | 3 |
+| `claude-4-opus-thinking-on-10k` | 90/115 (78.26%) (#3) | 88/115 (76.52%) (#2) | -1.74 | 2 |
+| `claude-4.5-sonnet-thinking-off` | 89/115 (77.39%) (#4) | 86/115 (74.78%) (#4T) | -2.61 | 3 |
+| `o3-high` | 88/115 (76.52%) (#5T) | 87/115 (75.65%) (#3) | -0.87 | 1 |
+| `claude-4-opus-thinking-off` | 88/115 (76.52%) (#5T) | 81/115 (70.43%) (#8) | -6.09 | 7 |
+| `gpt-5` | 86/115 (74.78%) (#7) | 86/115 (74.78%) (#4T) | **0.00** | **0** |
+| `claude-4-sonnet-thinking-on-10k` | 85/115 (73.91%) (#8) | 82/115 (71.30%) (#6T) | -2.61 | 3 |
 
 ---
 
