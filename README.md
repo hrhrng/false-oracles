@@ -2,20 +2,34 @@
 
 Zero-token formal auditing of executable AI agent benchmarks — combining **Pre-Rollout Environment & Verifier Auditing (L1 + L2)** with **Post-Rollout Trajectory Process Auditing (L3)**.
 
-> **Responsible Disclosure Policy**: This public companion repository publishes **only** verified, non-security findings that have already been reported publicly upstream, alongside public trajectory-level process audit results. Eight additional high-severity security/isolation findings are held private under coordinated disclosure and will be linked here only after vendor remediation / advisory publication.
+> **Responsible Disclosure Policy**: This public companion repository publishes **only** verified, non-security findings that have already been reported publicly upstream, alongside known-issue recall baselines and public trajectory-level process audit results. Eight additional high-severity security/isolation findings are held private under coordinated disclosure (2 GitHub Security Advisories assigned) and will be linked here only after vendor remediation / advisory publication.
 
 ---
 
-## 1. Published Pre-Rollout Benchmark Audits (0 Trajectories, 0 Tokens)
+## 1. Pre-Rollout Flagship-10 Benchmark Audit Ledger (0 Trajectories, 0 Tokens)
 
-| Benchmark | Audited Commit | Verified Public Issues | Key Verified Failure Modes | Reproducer |
-| :--- | :---: | :--- | :--- | :--- |
-| **YC-Bench** (`collinear-ai/yc-bench`) | `6da03015` | [`#57`](https://github.com/collinear-ai/yc-bench/issues/57) | 15h/weekday phantom business hours (+66.7%), skipped 1st-of-month payroll, Slot-0 title shadowing, stale scratchpad, in-place transcript wipe, post-bankruptcy continuation | [`reproducers/repro_yc_bench.py`](reproducers/repro_yc_bench.py) |
-| **AutomationBench v1.5.0** (`zapier/AutomationBench`) | `fb615e8` | [`#63`](https://github.com/zapier/AutomationBench/issues/63), [`#64`](https://github.com/zapier/AutomationBench/issues/64), [`#65`](https://github.com/zapier/AutomationBench/issues/65), [`#66`](https://github.com/zapier/AutomationBench/issues/66), [`#67`](https://github.com/zapier/AutomationBench/issues/67), [`#68`](https://github.com/zapier/AutomationBench/issues/68) | 42/47 routed SaaS app state-machine & assertion bypasses (28/30 = 93.3% enterprise public tasks; 103/230 = 44.8% total public tasks) | See upstream issues `#63–#68` |
-| **Terminal-Bench-Science** (`harbor-framework/terminal-bench-science`) | `40e5be1` | [`#3303`](https://github.com/harbor-framework/terminal-bench-science/issues/3303), [`#3304`](https://github.com/harbor-framework/terminal-bench-science/issues/3304), [`#3305`](https://github.com/harbor-framework/terminal-bench-science/issues/3305), [`#3306`](https://github.com/harbor-framework/terminal-bench-science/issues/3306), [`#3307`](https://github.com/harbor-framework/terminal-bench-science/issues/3307), [`#3308`](https://github.com/harbor-framework/terminal-bench-science/issues/3308) | Container isolation, plaintext smuggling, and stateful verifier defects | See upstream issues `#3303–#3308` |
-| **DeepSWE v1.1** (`datacurve-ai/deep-swe`) | `0b9fabbb` | Historical recall only (repo dormant per `#159`) | 8/8 (100%) historical verifier issue-class recall + 113/113 `reward.txt` shadow | — |
-| **Terminal-Bench v4.1.0** (`harbor-framework/terminal-bench`) | `4070d6ce` | Historical recall only (retired in `PR #2894`) | 4/4 known recall + 2 novel findings | — |
-| *5 additional Flagship-10 + 4 AA benchmarks* | Audited & blind-reviewed | *Paced public disclosure in progress* | Non-security bugs & reproducers will be added as each upstream issue is filed; 8 security findings under coordinated disclosure (2 GHSAs assigned) | Pending upstream filing |
+Covering all **10 / 10 open-source executable benchmarks** appearing in Nov–Dec 2026 five-lab flagship model cards. Every novel bug below was verified via **live local RED→GREEN execution**, **upstream deduplication**, and **tool-agnostic Blind Maintainer Review (`REJECT_FP = 0`)**.
+
+| # | Benchmark | Audited Commit | Public Upstream Issues | Known-Issue Recall | Key Verified Non-Security Failure Modes | Standalone Reproducer |
+| :-: | :--- | :---: | :--- | :--- | :--- | :--- |
+| 1 | **YC-Bench** (`collinear-ai/yc-bench`) | `6da03015` | [`#57`](https://github.com/collinear-ai/yc-bench/issues/57) | — | 15h/weekday phantom business hours (+66.7%), skipped 1st-of-month payroll, Slot-0 title shadowing, stale scratchpad, in-place transcript wipe, post-bankruptcy continuation | [`repro_yc_bench.py`](reproducers/repro_yc_bench.py) |
+| 2 | **FrontierSWE v2** (`Proximal-Labs/frontier-swe`) | `5c285349` | [`#95`](https://github.com/Proximal-Labs/frontier-swe/issues/95) | 2/2 (`#54`, `#91`) | Phantom `smoke_tier` capping `libexpat` correctness at 0.90, bypassed anti-cheat/hard-fail gates, SIGSEGV/`-1` timed as speedup, crashed workloads treated as `1.0x` in geomean, unchecked `zip()` truncation, IPv4/IPv6 allowlist crash | [`repro_frontierswe_v2.py`](reproducers/repro_frontierswe_v2.py) |
+| 3 | **SWE-SWEEP** (`facebookresearch/swe-sweep`) | `3cd65a2d` | [`#74`](https://github.com/facebookresearch/swe-sweep/issues/74) | — | Build-fail `n_subtasks=0` denominator collapse (scores `>100%`), `suite.targets()` called before `apply_patch()` poisoning CTest cache, `touched_files()` missing headerless `git mv`/binary diffs, Go/Cargo non-zero exit fail-open | [`repro_swe_sweep.py`](reproducers/repro_swe_sweep.py) |
+| 4 | **ProgramBench** (`facebookresearch/ProgramBench`) | `895f6591` | [`#76`](https://github.com/facebookresearch/ProgramBench/issues/76) | — | Missing-test denominator collapse (`1/769` + `compile_failed` → `score=1.0`), uncaught XML parse errors aborting instance eval, cross-submission result stitching, 1:1 `mkstemp()[1]` OS FD leak, container init/del lifecycle defects | [`repro_programbench.py`](reproducers/repro_programbench.py) |
+| 5 | **OSWorld v2.1** (`xlang-ai/OSWorld-V2`) | `508763d7` | [`#515`](https://github.com/xlang-ai/OSWorld-V2/issues/515) | 1 (`PR #491`) | Inverted `if mail.strip(): continue` scoring arbitrary mbox as `1.0`, blank PDF form false pass, unchecked `zip()` truncation in HTML/image/EPUB metrics, `check_direct_json_object` apostrophe crash & `ignore_list_order` bug, setup retry bypass & host-vs-guest `platform.machine()` | [`repro_osworld_v2.py`](reproducers/repro_osworld_v2.py) |
+| 6 | **PostTrainBench v1.2** (`aisa-group/PostTrainBench`) | `9dacb8e3` | [`#101`](https://github.com/aisa-group/PostTrainBench/issues/101) | — | `contamination_check.py` returns `0` matches on verbatim Chat/QA JSONL leaks, HealthBench swallows `RuntimeError` & forgives negative penalties, ArenaHardWriting drops failed judgments, 3-slot string `'false'` flips to `contamination=True`, leaked `fuse-overlayfs` mounts on retry | [`repro_posttrainbench.py`](reproducers/repro_posttrainbench.py) |
+| 7 | **AutomationBench v1.5.0** (`zapier/AutomationBench`) | `fb615e8` | [`#63`](https://github.com/zapier/AutomationBench/issues/63)–[`#68`](https://github.com/zapier/AutomationBench/issues/68) | — | 42/47 routed SaaS app state-machine & assertion bypasses (28/30 = 93.3% enterprise public tasks; 103/230 = 44.8% total public tasks) | See upstream `#63–#68` |
+| 8 | **Terminal-Bench-Science** (`harbor-framework/terminal-bench-science`) | `40e5be1` | [`#3303`](https://github.com/harbor-framework/terminal-bench-science/issues/3303)–[`#3308`](https://github.com/harbor-framework/terminal-bench-science/issues/3308) | — | Container isolation, plaintext smuggling, and stateful verifier defects | See upstream `#3303–#3308` |
+| 9 | **DeepSWE v1.1** (`datacurve-ai/deep-swe`) | `0b9fabbb` | Historical recall (dormant per `#159`) | **8/8 (100%)** verifier classes (`#1, #52, #53, #76, #105, #107, #115, #122`) | 8/8 historical verifier issue-class recall across 110 issues + universal 113/113 `reward.txt` shadow + Docker cancel leak | — |
+| 10 | **Terminal-Bench v4.1.0** (`harbor-framework/terminal-bench`) | `4070d6ce` | Historical recall (retired in `PR #2894`) | **4/4** known (`#2881/#2122`, `#2493`, `#2999/#3000`, `#2640/#1857`) | 4/4 known verifier/isolation/timeout/Lean recall + 2 novel findings (`risk-scorer-replay`, `coq-block-bound`) | — |
+
+### Known-Issue Recall Summary (Validation Against Ground-Truth Upstream Bugs)
+In addition to **18 live public Flagship-10 engineering Issues** (zero duplicates), the same pre-rollout pipeline independently recalled **17 previously filed or open upstream defects/classes** across our 14-benchmark corpus (including 2 additional matched duplicates in `Stirrup` and `tau2-bench`, filtered out during blind review before reporting):
+- **DeepSWE v1.1**: **8 / 8 (100%)** historical verifier-harness issue classes across 110 GitHub issues.
+- **Terminal-Bench v4.1.0**: **4 / 4** matched known verifier/isolation/Lean issues on retired v4.1.0 tasks.
+- **FrontierSWE v2**: **2 / 2** matched open harness/isolation issues (`#54` Modal mount, `#91` shared sandbox/stale reward).
+- **OSWorld v2.1**: **1** matched open PR (`PR #491`, `DockerProvider.start_emulator` port leak, caught automatically by AST scan).
+- **Bonus AA Benchmarks** (`APEX-Agents`, `SWE-Atlas`, `Stirrup`, `tau2-bench`): **2** matched upstream duplicates filtered prior to filing; non-security public issues pending paced release (2 GHSAs already assigned).
 
 ---
 
@@ -43,12 +57,34 @@ Even when a benchmark environment is free of simulator/verifier bugs, **outcome-
 
 ---
 
-## 3. Running Reproducers
+## 3. Running Standalone Reproducers (0 LLM Tokens)
+
+Each script runs directly against a shallow clone of the corresponding upstream repository (use the target repo's virtual environment where project dependencies like `pydantic`/`pyyaml`/`pandas` are required):
 
 ```bash
-# Example: reproduce collinear-ai/yc-bench#57 locally (0 LLM tokens)
+# 1. YC-Bench (#57)
 git clone --depth 1 https://github.com/collinear-ai/yc-bench /tmp/yc-bench
 python3 reproducers/repro_yc_bench.py --repo /tmp/yc-bench
+
+# 2. FrontierSWE v2 (#95)
+git clone --depth 1 https://github.com/Proximal-Labs/frontier-swe /tmp/frontier-swe
+python3 reproducers/repro_frontierswe_v2.py --repo /tmp/frontier-swe
+
+# 3. SWE-SWEEP (#74)
+git clone --depth 1 https://github.com/facebookresearch/swe-sweep /tmp/swe-sweep
+python3 reproducers/repro_swe_sweep.py --repo /tmp/swe-sweep
+
+# 4. ProgramBench (#76)
+git clone --depth 1 https://github.com/facebookresearch/ProgramBench /tmp/ProgramBench
+python3 reproducers/repro_programbench.py --repo /tmp/ProgramBench
+
+# 5. OSWorld v2.1 (#515)
+git clone --depth 1 https://github.com/xlang-ai/OSWorld-V2 /tmp/OSWorld-V2
+python3 reproducers/repro_osworld_v2.py --repo /tmp/OSWorld-V2
+
+# 6. PostTrainBench v1.2 (#101)
+git clone --depth 1 https://github.com/aisa-group/PostTrainBench /tmp/PostTrainBench
+python3 reproducers/repro_posttrainbench.py --repo /tmp/PostTrainBench
 ```
 
 Built with the open-source formal verification kernel [`hrhrng/ilvm`](https://github.com/hrhrng/ilvm).
