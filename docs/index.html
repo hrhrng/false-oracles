@@ -33,6 +33,7 @@
       text-rendering: optimizeLegibility;
       -webkit-font-smoothing: antialiased;
       font-variant-numeric: oldstyle-nums;
+      overflow-x: clip;
     }
 
     a {
@@ -54,16 +55,6 @@
       max-width: 720px;
       margin: 0 auto;
       padding: 64px 24px 96px;
-    }
-    .wide {
-      width: 100%;
-      max-width: 960px;
-      margin-left: 50%;
-      transform: translateX(-50%);
-      padding: 0 24px;
-    }
-    @media (max-width: 980px) {
-      .wide { margin-left: 0; transform: none; padding: 0; }
     }
 
     /* Header: pure monograph / journal title block */
@@ -202,8 +193,10 @@
 
     /* Booktabs academic tables */
     .table-block {
-      margin: 28px 0 32px;
+      margin-top: 28px;
+      margin-bottom: 32px;
       overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
     }
     .table-caption {
       font-family: var(--sans);
@@ -215,6 +208,7 @@
     .table-caption strong { color: var(--ink); }
     table {
       width: 100%;
+      min-width: 660px;
       border-collapse: collapse;
       font-family: var(--sans);
       font-size: 13px;
@@ -256,7 +250,10 @@
 
     /* Figures */
     figure {
-      margin: 30px 0 34px;
+      margin-top: 30px;
+      margin-bottom: 34px;
+      margin-left: 0;
+      margin-right: 0;
       padding: 0;
     }
     figure svg { width: 100%; height: auto; display: block; }
@@ -277,6 +274,22 @@
     }
     @media (max-width: 780px) {
       .fig-pair { grid-template-columns: 1fr; gap: 24px; }
+    }
+
+    /* Wide break-out blocks (placed AFTER .table-block & figure so margin-left is never clobbered) */
+    .wide {
+      width: min(980px, calc(100vw - 48px));
+      max-width: 980px;
+      margin-left: 50%;
+      transform: translateX(-50%);
+      padding: 0;
+    }
+    @media (max-width: 1020px) {
+      .wide {
+        width: 100%;
+        margin-left: 0;
+        transform: none;
+      }
     }
 
     /* Code blocks */
@@ -359,7 +372,7 @@
     <section class="abstract" id="abstract">
       <div class="abstract-label">Abstract</div>
       <p>
-        Executable AI benchmarks and reinforcement learning with verifiable rewards (RLVR) environments are stateful software systems that systematically exhibit <em>false oracles</em>&mdash;inflating, deflating, or inverting model rankings before real capability differences are measured. Drawing on classical software testing oracle theory, we formalize executable benchmarks as stateful evaluation oracles <em>B</em> = (<em>S</em>, <em>s</em><sub>0</sub>, Act, <em>T</em>, <em>I</em>, <em>O</em>) and introduce a deterministic, three-layer verification framework spanning Environment &amp; Simulator (L1), Verifier &amp; Isolation (L2), and Trajectory Process (L3) soundness. Once a benchmark's formal specification is authored, verification, replay, and runtime shielding require neither target-model rollouts nor LLM-as-a-Judge calls. Across 14 frontier executable benchmarks (all 10/10 open-source suites from five flagship model cards plus 4 Artificial Analysis suites), blind pre-rollout auditing backed by live local Red&rarr;Green reproduction independently rediscovered 19 already-known upstream defects/classes&mdash;including 4 known (+ 1 runtime-confirmed novel and 1 static Coq candidate) flaws on Terminal-Bench v4.1.0 and 8/8 (100%) historical verifier classes on DeepSWE&mdash;while uncovering 75 novel findings/issue groups across 12 active repositories (67 non-security + 8 private security disclosures, filed as 23 public issues, 11 fix PRs, and 8 coordinated disclosures; 0 rejected false positives). Across 21,091 published runs and trajectories, judge-free deterministic replay runs in &lt;11 s total, exposing #1 rank inversions (&tau;-bench Retail #1 &rarr; #6T; &tau;&sup2;-telecom #1 &rarr; #2) and bidirectional PostTrainBench distortions (up to &minus;52.84 pp single-cell false-negative disqualification), while 1-step belief-state lookahead shielding <em>A</em>(<em>B</em>) cuts ambiguous-timeout split-brain to 0.0% (0.07 ms p50). Finally, extending our audit to synthetic RLVR generators (EnvScaler: 65.29% no-op free reward and 100% 1-step DB-wipe exploit; SWE-smith: <code>SKIPPED</code>-test collapse to <code>RESOLVED_FULL</code>) shows that unverified synthesis scales false oracles with task volume, motivating verified zero-dependency <em>formal cores</em> compiled directly from formal specifications (9.7 ms).
+        Executable AI benchmarks and reinforcement learning with verifiable rewards (RLVR) environments are stateful software. When a simulator drifts or a grader fails open, the benchmark becomes a <em>false oracle</em> that distorts scores before real model differences show up. We formalize an executable benchmark as a stateful evaluation oracle <em>B</em> = (<em>S</em>, <em>s</em><sub>0</sub>, Act, <em>T</em>, <em>I</em>, <em>O</em>) and check it deterministically at three levels: Environment &amp; Simulator (L1), Verifier &amp; Isolation (L2), and Trajectory Process (L3). After a benchmark specification is written once, checking, replay, and runtime shielding need zero target-model rollouts and zero LLM-as-a-Judge calls. We audited 14 frontier executable benchmarks (all 10 open-source suites from five flagship model cards plus 4 Artificial Analysis suites) blind, before opening upstream issue trackers, with live local Red&rarr;Green reproduction. This blind pass independently rediscovered 19 known upstream defects or defect classes, including 4 known flaws (plus 1 runtime-confirmed new flaw and 1 static Coq candidate) on Terminal-Bench v4.1.0 and 8/8 (100%) historical verifier classes on DeepSWE. Across 12 active repositories, we found 75 previously unreported bugs or issue groups (67 non-security and 8 private security disclosures), submitted as 23 public issues, 11 fix PRs, and 8 coordinated disclosures with 0 rejected false positives. On 21,091 published runs and trajectories, judge-free replay finishes in under 11 s. It surfaces #1 rank inversions (&tau;-bench Retail #1 &rarr; #6T; &tau;&sup2;-telecom #1 &rarr; #2) and bidirectional PostTrainBench errors (up to &minus;52.84 pp on a single-cell false-negative disqualification). Under a 10,000-step ambiguous-timeout stress test, 1-step belief-state lookahead shielding <em>A</em>(<em>B</em>) cuts split-brain violations to 0.0% (0.07 ms p50). Running the same audit on two synthetic RLVR generators (EnvScaler: 65.29% no-op free reward and 100% 1-step DB-wipe exploit; SWE-smith: <code>SKIPPED</code>-test collapse to <code>RESOLVED_FULL</code>) shows that unverified synthesis scales oracle bugs with task count. As a structural alternative, we compile verified, zero-dependency <em>formal cores</em> directly from formal specifications (9.7 ms).
       </p>
     </section>
 
